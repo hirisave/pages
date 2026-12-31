@@ -15,6 +15,7 @@ sitemap: false
     rss: {{ '/atom.xml' | relative_url | jsonify }},
     feed: {{ '/feed.json' | relative_url | jsonify }}
   };
+  var EMAIL = {{ site.email | jsonify }};
 
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
@@ -70,6 +71,55 @@ sitemap: false
   }
 
   // ---------------------------------------------------------------------------
+  // Header: glass after scrolling, and the sliding underline under the nav links.
+  var headerEl = $('.site-header');
+  if (headerEl) {
+    var setScrolled = function () { headerEl.classList.toggle('is-scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', setScrolled, { passive: true });
+    setScrolled();
+
+    // Show the header name only once the page's own intro (which already says the name) is out of view.
+    if (headerEl.classList.contains('name-hidden')) {
+      var nameAnchor = $('[data-name-anchor]');
+      if (!nameAnchor || !('IntersectionObserver' in window)) {
+        headerEl.classList.remove('name-hidden');
+      } else {
+        new IntersectionObserver(function (entries) {
+          headerEl.classList.toggle('name-hidden', entries[0].isIntersecting);
+        }, { rootMargin: '-' + headerEl.offsetHeight + 'px 0px 0px 0px' }).observe(nameAnchor);
+      }
+    }
+  }
+
+  var navLinks = $('.nav-links');
+  var indicator = $('.nav-indicator');
+  if (navLinks && indicator) {
+    var current = $('.nav-link.selected', navLinks);
+    var moveIndicator = function (link, animate) {
+      if (!animate) indicator.style.transition = 'none';
+      if (!link) {
+        indicator.classList.remove('is-on');
+      } else {
+        // Underline spans the link text, not its padding.
+        indicator.style.width = (link.offsetWidth - 20) + 'px';
+        indicator.style.transform = 'translateX(' + (link.offsetLeft + 10) + 'px)';
+        indicator.classList.add('is-on');
+      }
+      if (!animate) { indicator.offsetWidth; indicator.style.transition = ''; }
+    };
+    moveIndicator(current, false);
+    $$('.nav-link', navLinks).forEach(function (link) {
+      link.addEventListener('mouseenter', function () { moveIndicator(link, indicator.classList.contains('is-on')); });
+      link.addEventListener('focus', function () { moveIndicator(link, indicator.classList.contains('is-on')); });
+    });
+    navLinks.addEventListener('mouseleave', function () { moveIndicator(current, true); });
+    navLinks.addEventListener('focusout', function (e) { if (!navLinks.contains(e.relatedTarget)) moveIndicator(current, true); });
+    // Fonts change the link widths once they load.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveIndicator(current, false); });
+    window.addEventListener('resize', function () { moveIndicator(current, false); });
+  }
+
+  // ---------------------------------------------------------------------------
   // Command palette (⌘K or /). Searches posts from /feed.json.
   var palette = $('#palette');
   var shortcuts = $('#shortcuts');
@@ -88,6 +138,7 @@ sitemap: false
     { title: 'Keyboard shortcuts', sub: 'Press ? anywhere', icon: 'command-palette', action: function () { shortcuts.showModal(); } },
     { title: 'RSS feed', sub: 'Subscribe in your reader', icon: 'rss', href: URLS.rss }
   ];
+  if (EMAIL) COMMANDS.splice(3, 0, { title: 'Email me', sub: EMAIL, icon: 'mail', href: 'mailto:' + EMAIL });
 
   function loadPosts() {
     if (posts) return Promise.resolve(posts);
@@ -421,6 +472,70 @@ sitemap: false
     window.addEventListener('hashchange', function () { filter(window.location.hash.slice(1)); });
     filter(window.location.hash.slice(1) || 'all');
   }
+
+  // ---------------------------------------------------------------------------
+  // Home: scroll cue, fade-up reveal of the latest posts, and the card spotlight.
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cue = $('.scroll-cue');
+  if (cue) {
+    var toggleCue = function () { cue.classList.toggle('is-hidden', window.scrollY > 40); };
+    window.addEventListener('scroll', toggleCue, { passive: true });
+    toggleCue();
+    cue.addEventListener('click', function (e) {
+      var target = $(cue.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
+  // Once revealed, drop the reveal classes so hover effects aren't slowed by the stagger delay.
+  function revealDone(el) { el.classList.remove('reveal', 'is-visible'); el.style.removeProperty('--i'); }
+  var reveals = $$('.reveal');
+  if (reveals.length) {
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      reveals.forEach(revealDone);
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        var batch = 0;
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var el = entry.target;
+          io.unobserve(el);
+          el.style.setProperty('--i', batch++);
+          el.classList.add('is-visible');
+          el.addEventListener('transitionend', function onEnd(ev) {
+            if (ev.propertyName !== 'opacity') return;
+            el.removeEventListener('transitionend', onEnd);
+            revealDone(el);
+          });
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      reveals.forEach(function (el) { io.observe(el); });
+    }
+  }
+
+  $$('.post-card').forEach(function (card) {
+    card.addEventListener('pointermove', function (e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Copy buttons: <button data-copy="text">. Shows "Copied!" for a moment.
+  $$('[data-copy]').forEach(function (btn) {
+    var label = btn.innerHTML;
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(btn.getAttribute('data-copy')).then(function () {
+        btn.innerHTML = icon('check') + ' Copied!';
+        btn.classList.add('copied');
+        setTimeout(function () { btn.innerHTML = label; btn.classList.remove('copied'); }, 1500);
+      });
+    });
+  });
 
   // ---------------------------------------------------------------------------
   // utterances comments (GitHub issues in the repo), one issue per page path.

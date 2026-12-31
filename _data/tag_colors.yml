@@ -1,4 +1,4 @@
-# Dot color for a post's first tag on the home page cards, like GitHub's language dots.
+# Color for a post's first tag on the home page cards (tag pill and corner glow), like GitHub's language dots.
 # Tags not listed here get a neutral gray.
 java: "#b07219"
 shell: "#89e051"
@@ -10,3 +10,13 @@ logs: "#e34c26"
 ssl: "#3572a5"
 certificates: "#3572a5"
 tips: "#f1e05a"
+code-review: "#f78166"
+temporal: "#7b61ff"
+go: "#00add8"
+kubernetes: "#326ce5"
+networking: "#e8743b"
+security: "#d73a49"
+jekyll: "#cc0000"
+css: "#663399"
+personal: "#ec6cb9"
+api-design: "#2ea043"
