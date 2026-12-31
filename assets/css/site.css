@@ -1,0 +1,51 @@
+/* Small additions on top of Primer CSS. Colors come from Primer variables so they follow light/dark mode. */
+
+body { min-height: 100vh; }
+
+/* Theme toggle: show the sun in dark mode, the moon in light mode. */
+[data-color-mode="light"] .theme-icon-dark,
+[data-color-mode="dark"] .theme-icon-light { display: none; }
+@media (prefers-color-scheme: dark)  { [data-color-mode="auto"] .theme-icon-light { display: none; } }
+@media (prefers-color-scheme: light) { [data-color-mode="auto"] .theme-icon-dark  { display: none; } }
+
+.Label { text-decoration: none !important; }
+.tag-filter .btn[aria-pressed="true"] {
+  color: var(--fgColor-onEmphasis, var(--color-fg-on-emphasis));
+  background-color: var(--bgColor-accent-emphasis, var(--color-accent-emphasis));
+  border-color: transparent;
+}
+.tag-filter .btn[aria-pressed="true"] .Counter { color: inherit; background-color: rgba(255, 255, 255, 0.2); }
+
+/* Copy button on code blocks, like on github.com. */
+.markdown-body .code-wrap { position: relative; }
+.markdown-body .copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.markdown-body .code-wrap:hover .copy-btn,
+.markdown-body .copy-btn:focus-visible,
+.markdown-body .copy-btn.copied { opacity: 1; }
+.markdown-body .copy-btn.copied { color: var(--fgColor-success, var(--color-success-fg)); }
+@media (hover: none) { .markdown-body .copy-btn { opacity: 1; } }
+
+/* Rouge (Jekyll's highlighter) tokens mapped to GitHub's "prettylights" code colors. */
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .cs, .highlight .cd, .highlight .ch, .highlight .cpf { color: var(--color-prettylights-syntax-comment); }
+.highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kv,
+.highlight .o, .highlight .ow, .highlight .cp { color: var(--color-prettylights-syntax-keyword); }
+.highlight .kc, .highlight .kt, .highlight .m, .highlight .mb, .highlight .mf, .highlight .mh, .highlight .mi, .highlight .mo, .highlight .mx, .highlight .il,
+.highlight .na, .highlight .nb, .highlight .bp, .highlight .no, .highlight .nl, .highlight .ss { color: var(--color-prettylights-syntax-constant); }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sa, .highlight .sb, .highlight .sc, .highlight .sd, .highlight .sh, .highlight .si, .highlight .sx, .highlight .dl { color: var(--color-prettylights-syntax-string); }
+.highlight .sr, .highlight .se { color: var(--color-prettylights-syntax-string-regexp); }
+.highlight .nc, .highlight .nd, .highlight .ne, .highlight .nf, .highlight .fm, .highlight .nn { color: var(--color-prettylights-syntax-entity); }
+.highlight .nt { color: var(--color-prettylights-syntax-entity-tag); }
+.highlight .nv, .highlight .vc, .highlight .vg, .highlight .vi, .highlight .vm { color: var(--color-prettylights-syntax-variable); }
+.highlight .gh, .highlight .gu { color: var(--color-prettylights-syntax-markup-heading); font-weight: bold; }
+.highlight .gs { font-weight: bold; }
+.highlight .ge { font-style: italic; }
+.highlight .gd { color: var(--color-prettylights-syntax-markup-deleted-text); background-color: var(--color-prettylights-syntax-markup-deleted-bg); }
+.highlight .gi { color: var(--color-prettylights-syntax-markup-inserted-text); background-color: var(--color-prettylights-syntax-markup-inserted-bg); }
+/* No red "error" boxes: some posts tag JSLT code as json, which Rouge flags as invalid. */
+.highlight .err { color: inherit; background: none; }

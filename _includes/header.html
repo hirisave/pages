@@ -1,0 +1,13 @@
+<header class="border-bottom color-border-muted">
+  <div class="container-md px-3 py-3 d-flex flex-items-center">
+    <a href="{{ '/' | relative_url }}" class="Link--primary no-underline text-bold f3 flex-auto">{{ site.title }}</a>
+    <nav class="d-flex flex-items-center" aria-label="Main">
+      <a class="Link--secondary mr-3{% if page.url contains '/posts/' %} text-bold color-fg-default{% endif %}" href="{{ '/posts/' | relative_url }}">Posts</a>
+      <a class="Link--secondary mr-3{% if page.url == '/about/' %} text-bold color-fg-default{% endif %}" href="{{ '/about/' | relative_url }}">About</a>
+      <button type="button" id="theme-toggle" class="btn-octicon m-0" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <span class="theme-icon-dark">{% include octicon.html name="sun" %}</span>
+        <span class="theme-icon-light">{% include octicon.html name="moon" %}</span>
+      </button>
+    </nav>
+  </div>
+</header>

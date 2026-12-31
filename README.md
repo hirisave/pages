@@ -1,83 +1,73 @@
 # pages
 
-Personal blog / developer notes, hosted on [GitHub Pages](https://hirisave.github.io/pages/). Built with [Hugo](https://gohugo.io/) and the [Maverick](https://github.com/hirisave/maverick) theme.
+Personal blog / developer notes at **https://www.sachinhirisave.com**.
+
+Built with **Jekyll**, the site generator built into GitHub Pages, and styled with **[Primer CSS](https://primer.style/css)**, GitHub's own design system. No theme repo, no submodules.
 
 ---
 
-## What you need to run it locally
+## How it works
 
-- **Hugo** (extended version recommended), e.g. 0.135+
-- **Git** (the theme is a submodule)
-
-### Install Hugo (macOS)
-
-```bash
-brew install hugo
+```
+_posts/*.md  ──┐
+_layouts/    ──┼──>  Jekyll (GitHub Pages)  ──>  _site/  ──>  www.sachinhirisave.com
+_config.yml  ──┘     .github/workflows/deploy.yml
 ```
 
-Check:
-
-```bash
-hugo version
-```
+- Push to `main` → the workflow builds with `actions/jekyll-build-pages` (same Jekyll + plugins as GitHub Pages) and deploys.
+- Pull requests only build, to catch errors. They don't deploy.
 
 ---
 
 ## Run locally
 
-1. **Clone the repo (with the theme submodule):**
-
-   ```bash
-   git clone --recurse-submodules https://github.com/hirisave/pages.git
-   cd pages
-   ```
-
-   If you already cloned without submodules:
-
-   ```bash
-   git submodule update --init --recursive
-   ```
-
-2. **Start the dev server:**
-
-   ```bash
-   hugo server -D
-   ```
-
-   `-D` includes draft posts. Omit it to hide drafts.
-
-3. **Open in the browser:**
-
-   - Site: **http://localhost:1313/pages/**
-   - Posts: http://localhost:1313/pages/posts/
-   - About: http://localhost:1313/pages/about/
-
-   Hugo will use a base URL for localhost, so links stay on your machine. The server watches for changes and reloads automatically.
-
-4. **Stop the server:** `Ctrl+C` in the terminal.
-
----
-
-## Build for production
-
-To generate the static site (e.g. for GitHub Pages):
+You need Ruby **3.3** (the version GitHub's Jekyll builder uses).
 
 ```bash
-hugo
+brew install ruby@3.3
+export PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH"
+
+bundle config set --local path vendor/bundle
+# macOS only: eventmachine can't find the C++ headers without this
+bundle config set --local build.eventmachine "--with-cppflags=-I$(xcrun --show-sdk-path)/usr/include/c++/v1"
+bundle install
+
+bundle exec jekyll serve --livereload
 ```
 
-Output goes to the `public/` directory. The repo’s GitHub Action (see `.github/workflows/deploy.yml`) builds from this and deploys to GitHub Pages.
+Open **http://localhost:4000/**. Pages reload when you save a file. Stop with `Ctrl+C`.
 
 ---
 
-## Project layout (quick reference)
+## Write a post
 
-| Path            | Purpose                          |
-|-----------------|-----------------------------------|
-| `content/`      | Markdown content (home, about, posts) |
-| `content/posts/`| Blog posts                        |
-| `config.toml`   | Site config (title, baseURL, menu) |
-| `themes/maverick/` | Theme (submodule); we override layouts/partials and `_extra.scss` here |
-| `public/`       | Generated site (gitignored or deployed) |
+Add `_posts/YYYY-MM-DD-slug.md`:
 
-New posts: add a `.md` file under `content/posts/` with front matter (`title`, `date`, `tags`).
+```markdown
+---
+title: "My post title"
+tags:
+  - java
+  - shell
+---
+
+Post body in GitHub-flavored Markdown.
+```
+
+It is published at `/posts/slug/`. Tags show up as filters on `/posts/` automatically.
+
+---
+
+## Project layout
+
+| Path | Purpose |
+|------|---------|
+| `_config.yml` | Site settings: title, URL, plugins, permalinks |
+| `_posts/` | Blog posts |
+| `index.md`, `about.md`, `posts.html` | Home, About, and the post list with tag filters |
+| `_layouts/` | Page templates (`default` → `home` / `page` / `post`) |
+| `_includes/` | Header, footer, tag labels, post rows, Octicons |
+| `assets/css/site.css` | Small additions on top of Primer: code colors, copy button |
+| `assets/js/site.js` | Dark/light toggle, copy button, tag filter, utterances comments |
+| `feed.json` | JSON feed (`/atom.xml` comes from `jekyll-feed`) |
+| `404.html` | Not-found page. Also sends old `/tags/<tag>/` links to `/posts/#<tag>` |

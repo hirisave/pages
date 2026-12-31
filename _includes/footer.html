@@ -1,0 +1,7 @@
+<footer class="border-top color-border-muted">
+  <div class="container-md px-3 py-4 d-flex flex-items-center f6 color-fg-muted">
+    <span class="flex-auto">&copy; {{ site.time | date: "%Y" }} {{ site.author }}</span>
+    <a class="Link--muted mr-3" href="{{ '/atom.xml' | relative_url }}" title="RSS feed">{% include octicon.html name="rss" %} RSS</a>
+    <a class="Link--muted" href="https://github.com/{{ site.github_username }}" title="GitHub">{% include octicon.html name="mark-github" %} GitHub</a>
+  </div>
+</footer>

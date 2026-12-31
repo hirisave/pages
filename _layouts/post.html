@@ -1,0 +1,23 @@
+---
+layout: default
+---
+<article>
+  <header class="mb-4 pb-3 border-bottom color-border-muted">
+    <h1 class="lh-condensed">{{ page.title }}</h1>
+    <div class="d-flex flex-items-center flex-wrap mt-2 f6 color-fg-muted">
+      <time class="mr-2" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+      {% include tags.html tags=page.tags %}
+    </div>
+  </header>
+  <div class="markdown-body">
+    {{ content }}
+  </div>
+</article>
+
+<nav class="mt-6 pt-3 border-top color-border-muted">
+  <a class="Link--secondary" href="{{ '/posts/' | relative_url }}">{% include octicon.html name="arrow-left" %} All posts</a>
+</nav>
+
+{% if site.comments_repo %}
+<section id="comments" class="mt-5" data-repo="{{ site.comments_repo }}" aria-label="Comments"></section>
+{% endif %}
