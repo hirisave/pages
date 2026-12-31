@@ -1,0 +1,20 @@
+---
+layout: default
+---
+<div class="markdown-body mb-5">
+  {{ content }}
+</div>
+
+{% if site.posts.size > 0 %}
+<div class="Box">
+  <div class="Box-header d-flex flex-items-center">
+    <h2 class="Box-title flex-auto">Latest posts</h2>
+    <a class="f6" href="{{ '/posts/' | relative_url }}">View all</a>
+  </div>
+  <ul>
+    {% for post in site.posts limit:3 %}
+      {% include post-row.html post=post %}
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

@@ -1,0 +1,50 @@
+title: Sachin
+description: Developer notes, pro hacks, and tips from the trenches. Minimal fluff, maximum signal.
+author: Sachin
+url: https://www.sachinhirisave.com
+baseurl: ""
+lang: en-US
+
+github_username: hirisave
+comments_repo: hirisave/pages
+
+# The site has its own layouts. Without this, GitHub Pages adds jekyll-theme-primer and its unused style.css.
+theme: null
+
+# Keep the URLs the Hugo site used, so links and utterances comment threads keep working.
+permalink: /posts/:title/
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+feed:
+  path: atom.xml
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: page
+
+exclude:
+  - README.md
+  - PAGES-MIGRATION.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .bundle
+  - .idea

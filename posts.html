@@ -1,0 +1,27 @@
+---
+layout: default
+title: Posts
+permalink: /posts/
+---
+<div class="Subhead">
+  <h1 class="Subhead-heading">Posts</h1>
+  <div class="Subhead-description">{{ site.posts.size }} posts. Pick a tag to filter.</div>
+</div>
+
+{% assign tags = site.tags | sort %}
+{% if tags.size > 0 %}
+<div class="tag-filter d-flex flex-wrap mb-3" role="group" aria-label="Filter posts by tag">
+  <button type="button" class="btn btn-sm mr-2 mb-2" data-filter="all" aria-pressed="true">All</button>
+  {% for tag in tags %}
+  <button type="button" class="btn btn-sm mr-2 mb-2" data-filter="{{ tag[0] | slugify }}" aria-pressed="false">{{ tag[0] }} <span class="Counter">{{ tag[1].size }}</span></button>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="Box">
+  <ul class="post-list">
+    {% for post in site.posts %}
+      {% include post-row.html post=post %}
+    {% endfor %}
+  </ul>
+</div>

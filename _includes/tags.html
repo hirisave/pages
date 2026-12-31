@@ -1,0 +1,4 @@
+{%- assign tags = include.tags -%}
+{%- for tag in tags -%}
+<a class="Label Label--accent mr-1 no-underline" href="{{ '/posts/' | relative_url }}#{{ tag | slugify }}">{{ tag }}</a>
+{%- endfor -%}
