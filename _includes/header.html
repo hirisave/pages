@@ -1,12 +1,16 @@
-<header class="border-bottom color-border-muted">
-  <div class="container-md px-3 py-3 d-flex flex-items-center">
-    <a href="{{ '/' | relative_url }}" class="Link--primary no-underline text-bold f3 flex-auto">{{ site.title }}</a>
+<header class="site-header">
+  <div class="container-{{ page.container | default: 'md' }} px-3 py-3 d-flex flex-items-center">
+    <a href="{{ '/' | relative_url }}" class="site-title Link--primary no-underline flex-auto">{{ site.title }}</a>
     <nav class="d-flex flex-items-center" aria-label="Main">
-      <a class="Link--secondary mr-3{% if page.url contains '/posts/' %} text-bold color-fg-default{% endif %}" href="{{ '/posts/' | relative_url }}">Posts</a>
-      <a class="Link--secondary mr-3{% if page.url == '/about/' %} text-bold color-fg-default{% endif %}" href="{{ '/about/' | relative_url }}">About</a>
-      <button type="button" id="theme-toggle" class="btn-octicon m-0" aria-label="Toggle dark mode" title="Toggle dark mode">
-        <span class="theme-icon-dark">{% include octicon.html name="sun" %}</span>
-        <span class="theme-icon-light">{% include octicon.html name="moon" %}</span>
+      <a class="nav-link Link--secondary mr-3{% if page.url contains '/posts/' %} selected{% endif %}" href="{{ '/posts/' | relative_url }}">Posts</a>
+      <a class="nav-link Link--secondary mr-3{% if page.url == '/about/' %} selected{% endif %}" href="{{ '/about/' | relative_url }}">About</a>
+      <button type="button" class="search-btn btn btn-sm mr-2" data-open-palette aria-label="Search posts" title="Search (/ or ⌘K)">
+        {% include octicon.html name="search" %}<span class="search-btn-text">Search</span><kbd class="search-btn-kbd" data-mod-key>⌘K</kbd>
+      </button>
+      <button type="button" id="theme-toggle" class="btn-octicon m-0" aria-label="Switch theme" title="Switch theme (t)">
+        <span class="theme-icon theme-icon-light">{% include octicon.html name="sun" %}</span>
+        <span class="theme-icon theme-icon-dark">{% include octicon.html name="moon" %}</span>
+        <span class="theme-icon theme-icon-dimmed">{% include octicon.html name="cloud" %}</span>
       </button>
     </nav>
   </div>

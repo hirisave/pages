@@ -1,0 +1,26 @@
+# Reading lists shown on the About page. Colors are the cover gradient (top-left to bottom-right).
+"2026":
+  - title: The Alchemist
+    author: Paulo Coelho
+    year: 1988
+    colors: ["#e39a2d", "#a43c1a"]
+  - title: The White Tiger
+    author: Aravind Adiga
+    year: 2008
+    colors: ["#f08c2e", "#3a1d0c"]
+  - title: Lord of the Flies
+    author: William Golding
+    year: 1954
+    colors: ["#5fa04e", "#123a24"]
+  - title: 1Q84
+    author: Haruki Murakami
+    year: 2009
+    colors: ["#4f5fd1", "#0e1238"]
+  - title: The Wind-Up Bird Chronicle
+    author: Haruki Murakami
+    year: 1994
+    colors: ["#2aa198", "#0f2f3d"]
+  - title: Siddhartha
+    author: Hermann Hesse
+    year: 1922
+    colors: ["#c9962f", "#1f6f7d"]

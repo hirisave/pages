@@ -1,0 +1,15 @@
+{%- assign p = include.post -%}
+{%- assign primary = p.tags | first -%}
+{%- assign dot = site.data.tag_colors[primary] | default: '#8b949e' -%}
+<li class="pinned-card">
+  <div class="d-flex flex-items-start">
+    {% include octicon.html name="note" class="color-fg-muted mr-2 flex-shrink-0 mt-1" %}
+    <a class="pinned-title text-bold" href="{{ p.url | relative_url }}">{{ p.title }}</a>
+  </div>
+  <p class="pinned-excerpt color-fg-muted f6">{{ p.excerpt | strip_html | normalize_whitespace | truncate: 140 }}</p>
+  <div class="pinned-meta f6 color-fg-muted">
+    {% if primary %}<span class="mr-3 no-wrap"><span class="tag-dot" style="background-color: {{ dot }}"></span>{{ primary }}</span>{% endif %}
+    <span class="mr-3 no-wrap">{% include octicon.html name="clock" %} {% include reading-time.html content=p.content %}</span>
+    <time class="no-wrap" datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%b %-d, %Y" }}</time>
+  </div>
+</li>

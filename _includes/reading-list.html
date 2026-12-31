@@ -1,0 +1,13 @@
+{%- assign books = site.data.reading[include.year] -%}
+<h2 class="reading-list-title" id="reading-list-{{ include.year }}">📚 {{ include.year }} reading list</h2>
+<div class="reading-list not-markdown">
+<p class="reading-meta f6 color-fg-muted mb-3">{% include octicon.html name="book" %} {{ books.size }} books on the shelf for {{ include.year }}</p>
+<ol class="bookshelf">
+{%- for b in books %}
+<li class="book">
+<div class="book-cover" style="--c1: {{ b.colors[0] }}; --c2: {{ b.colors[1] }}" aria-hidden="true"><span class="book-cover-title">{{ b.title }}</span><span class="book-cover-author">{{ b.author }}</span></div>
+<div class="book-info"><cite class="book-title">{{ b.title }}</cite><span class="book-meta">{{ b.author }}</span><span class="book-meta">{{ b.year }}</span></div>
+</li>
+{%- endfor %}
+</ol>
+</div>

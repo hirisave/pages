@@ -1,23 +1,52 @@
 ---
 layout: default
 ---
-<article>
-  <header class="mb-4 pb-3 border-bottom color-border-muted">
-    <h1 class="lh-condensed">{{ page.title }}</h1>
+<div class="post-layout">
+  <header class="post-header">
+    <div class="hero-glow post-glow" aria-hidden="true"></div>
+    <h1 class="post-title">{{ page.title }}</h1>
     <div class="d-flex flex-items-center flex-wrap mt-2 f6 color-fg-muted">
       <time class="mr-2" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
-      {% include tags.html tags=page.tags %}
+      <span class="mr-2" aria-hidden="true">·</span>
+      <span class="mr-2">{% include reading-time.html content=content %}</span>
+      <span class="post-header-tags d-inline-flex flex-wrap">{% include tags.html tags=page.tags %}</span>
     </div>
   </header>
-  <div class="markdown-body">
-    {{ content }}
+
+  <aside class="post-sidebar" aria-label="Post details">
+    <div class="sidebar-section sidebar-desktop">
+      <h2 class="sidebar-heading">Labels</h2>
+      <div class="d-flex flex-wrap">{% include tags.html tags=page.tags %}</div>
+    </div>
+    <div class="sidebar-section sidebar-desktop">
+      <h2 class="sidebar-heading">Reading time</h2>
+      <span class="f6">{% include octicon.html name="clock" class="color-fg-muted mr-1" %}{% include reading-time.html content=content %}</span>
+    </div>
+    <div class="sidebar-section sidebar-desktop">
+      <h2 class="sidebar-heading">Published</h2>
+      <span class="f6">{% include octicon.html name="calendar" class="color-fg-muted mr-1" %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time></span>
+    </div>
+    <div class="sidebar-section sidebar-links f6">
+      <a class="Link--secondary" href="https://github.com/{{ site.comments_repo }}/edit/main/{{ page.path }}">{% include octicon.html name="pencil" class="mr-1" %}Edit on GitHub</a>
+      <a class="Link--secondary" href="https://github.com/{{ site.comments_repo }}/commits/main/{{ page.path }}">{% include octicon.html name="history" class="mr-1" %}History</a>
+    </div>
+    <details class="sidebar-section toc" id="toc" hidden>
+      <summary class="sidebar-heading">{% include octicon.html name="list-unordered" class="mr-1" %}Outline</summary>
+      <ul class="toc-list list-style-none"></ul>
+    </details>
+  </aside>
+
+  <div class="post-body">
+    <div class="markdown-body" id="post-content">
+      {{ content }}
+    </div>
+
+    <nav class="mt-6 pt-3 border-top color-border-muted">
+      <a class="Link--secondary" href="{{ '/posts/' | relative_url }}">{% include octicon.html name="arrow-left" %} All posts</a>
+    </nav>
+
+    {% if site.comments_repo %}
+    <section id="comments" class="mt-5" data-repo="{{ site.comments_repo }}" aria-label="Comments"></section>
+    {% endif %}
   </div>
-</article>
-
-<nav class="mt-6 pt-3 border-top color-border-muted">
-  <a class="Link--secondary" href="{{ '/posts/' | relative_url }}">{% include octicon.html name="arrow-left" %} All posts</a>
-</nav>
-
-{% if site.comments_repo %}
-<section id="comments" class="mt-5" data-repo="{{ site.comments_repo }}" aria-label="Comments"></section>
-{% endif %}
+</div>
