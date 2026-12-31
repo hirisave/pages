@@ -1,28 +1,38 @@
 <!doctype html>
-<html lang="{{ site.lang | default: 'en-US' }}" data-color-mode="auto" data-light-theme="light" data-dark-theme="dark">
+<html lang="{{ site.lang | default: 'en-US' }}" data-color-mode="dark" data-light-theme="light" data-dark-theme="dark" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
+    // Dark by default. Apply a saved choice before first paint: light, dark, or dimmed (GitHub's "dark dimmed").
     (function () {
-      var t = localStorage.getItem('theme');
-      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-color-mode', t);
+      var t = localStorage.getItem('theme'), r = document.documentElement;
+      if (t !== 'light' && t !== 'dark' && t !== 'dimmed') return;
+      r.setAttribute('data-theme', t);
+      r.setAttribute('data-color-mode', t === 'light' ? 'light' : 'dark');
+      r.setAttribute('data-dark-theme', t === 'dimmed' ? 'dark_dimmed' : 'dark');
     })();
   </script>
   {% seo %}
   {% feed_meta %}
   <link rel="alternate" type="application/json" title="{{ site.title }}" href="{{ '/feed.json' | relative_url }}">
   <link rel="icon" href="{{ '/assets/favicon.ico' | relative_url }}">
+  <link rel="preload" href="{{ '/assets/fonts/MonaSans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ '/assets/fonts/HubotSans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@primer/css@21.5.1/dist/primer.css">
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
   <script defer src="{{ '/assets/js/site.js' | relative_url }}"></script>
 </head>
 <body class="color-bg-default color-fg-default d-flex flex-column">
   <a class="sr-only show-on-focus p-2" href="#main">Skip to content</a>
+  {% if page.layout == 'post' %}<div class="read-progress" id="read-progress" aria-hidden="true"></div>{% endif %}
   {% include header.html %}
-  <main id="main" class="container-md px-3 py-5 flex-auto width-full">
-    {{ content }}
+  <main id="main" class="flex-auto width-full">
+    <div class="container-{{ page.container | default: 'md' }} px-3 py-5">
+      {{ content }}
+    </div>
   </main>
   {% include footer.html %}
+  {% include dialogs.html %}
 </body>
 </html>

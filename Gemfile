@@ -1,7 +1,5 @@
 source "https://rubygems.org"
 
-# Same Jekyll + plugin versions that GitHub Pages uses to build the site.
-gem "github-pages", "~> 233", group: :jekyll_plugins
-
-# Only needed for `jekyll serve` on Ruby 3+.
-gem "webrick", "~> 1.8"
+# Must match the version preinstalled in actions/jekyll-build-pages
+# (see its Gemfile). Otherwise the build step prints a "can't satisfy your Gemfile" warning.
+gem "github-pages", "= 232", group: :jekyll_plugins

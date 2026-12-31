@@ -56,6 +56,28 @@ Post body in GitHub-flavored Markdown.
 
 It is published at `/posts/slug/`. Tags show up as filters on `/posts/` automatically.
 
+The first tag sets the colored dot on the home page card. Add a color for a new tag in `_data/tag_colors.yml`.
+
+GitHub alerts work, same syntax as on github.com:
+
+```markdown
+> [!TIP]
+> Use `lsof -i :8080` to see what holds the port.
+```
+
+Types: `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`. Posts with 3 or more `##`/`###` headings get an "Outline" in the sidebar.
+
+---
+
+## Keyboard shortcuts
+
+| Keys | Action |
+|------|--------|
+| `/` or `⌘K` / `Ctrl K` | Search posts (command palette) |
+| `g` `h` / `g` `p` / `g` `a` | Go home / posts / about |
+| `t` | Switch theme: dark (default) → light → dark dimmed |
+| `?` | Show the shortcuts |
+
 ---
 
 ## Project layout
@@ -66,8 +88,12 @@ It is published at `/posts/slug/`. Tags show up as filters on `/posts/` automati
 | `_posts/` | Blog posts |
 | `index.md`, `about.md`, `posts.html` | Home, About, and the post list with tag filters |
 | `_layouts/` | Page templates (`default` → `home` / `page` / `post`) |
-| `_includes/` | Header, footer, tag labels, post rows, Octicons |
-| `assets/css/site.css` | Small additions on top of Primer: code colors, copy button |
-| `assets/js/site.js` | Dark/light toggle, copy button, tag filter, utterances comments |
+| `_includes/` | Header, footer, dialogs (search, shortcuts), cards, tag labels, post rows, reading time, Octicons |
+| `_data/octicons.yml` | Octicon SVG paths, shared by the templates and `site.js` |
+| `_data/tag_colors.yml` | Dot color per tag on the home page cards |
+| `_data/reading.yml` | Reading list on the About page, grouped by year. Each book has a title, author, year, and two cover colors |
+| `assets/css/site.css` | Additions on top of Primer: fonts, hero, cards, post sidebar, code headers, alerts, palette |
+| `assets/js/site.js` | Theme switch, ⌘K search, shortcuts, code headers + copy, alerts, outline, progress bar, tag filter, comments |
+| `assets/fonts/` | Mona Sans and Hubot Sans, GitHub's open-source fonts (SIL OFL) |
 | `feed.json` | JSON feed (`/atom.xml` comes from `jekyll-feed`) |
 | `404.html` | Not-found page. Also sends old `/tags/<tag>/` links to `/posts/#<tag>` |

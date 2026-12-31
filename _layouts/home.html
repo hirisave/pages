@@ -1,20 +1,28 @@
 ---
 layout: default
 ---
-<div class="markdown-body mb-5">
-  {{ content }}
-</div>
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <h1 class="hero-title">{{ page.greeting }} <span class="hero-name">{{ site.author }}</span>.</h1>
+  <div class="hero-tagline">
+    {{ content }}
+  </div>
+  <div class="d-flex flex-wrap flex-items-center mt-4">
+    <a class="btn btn-accent mr-2 mb-2" href="{{ '/posts/' | relative_url }}">Browse posts {% include octicon.html name="arrow-right" %}</a>
+    <button type="button" class="btn mr-2 mb-2" data-open-palette>{% include octicon.html name="search" %} Search <kbd class="ml-1" data-mod-key>⌘K</kbd></button>
+  </div>
+</section>
 
 {% if site.posts.size > 0 %}
-<div class="Box">
-  <div class="Box-header d-flex flex-items-center">
-    <h2 class="Box-title flex-auto">Latest posts</h2>
-    <a class="f6" href="{{ '/posts/' | relative_url }}">View all</a>
+<section class="home-latest" aria-labelledby="pinned-title">
+  <div class="d-flex flex-items-baseline mb-2">
+    <h2 id="pinned-title" class="f4 text-normal flex-auto">Latest posts</h2>
+    <a class="f6 Link--muted" href="{{ '/posts/' | relative_url }}">View all {{ site.posts.size }} posts</a>
   </div>
-  <ul>
-    {% for post in site.posts limit:3 %}
-      {% include post-row.html post=post %}
+  <ol class="pinned-grid list-style-none">
+    {% for post in site.posts limit:6 %}
+      {% include pinned-card.html post=post %}
     {% endfor %}
-  </ul>
-</div>
+  </ol>
+</section>
 {% endif %}

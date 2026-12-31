@@ -3,10 +3,8 @@ layout: default
 title: Posts
 permalink: /posts/
 ---
-<div class="Subhead">
-  <h1 class="Subhead-heading">Posts</h1>
-  <div class="Subhead-description">{{ site.posts.size }} posts. Pick a tag to filter.</div>
-</div>
+{% capture posts_description %}{{ site.posts.size }} posts. Pick a tag to filter.{% endcapture %}
+{% include page-hero.html title="Posts" description=posts_description %}
 
 {% assign tags = site.tags | sort %}
 {% if tags.size > 0 %}

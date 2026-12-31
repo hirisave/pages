@@ -1,88 +1,420 @@
+---
+# Processed by Jekyll so it can share the Octicons in _data/octicons.yml. Avoid double curly braces below.
+layout: null
+sitemap: false
+---
 (function () {
+  'use strict';
+
   var root = document.documentElement;
+  var ICONS = {{ site.data.octicons | jsonify }};
+  var URLS = {
+    home: {{ '/' | relative_url | jsonify }},
+    posts: {{ '/posts/' | relative_url | jsonify }},
+    about: {{ '/about/' | relative_url | jsonify }},
+    rss: {{ '/atom.xml' | relative_url | jsonify }},
+    feed: {{ '/feed.json' | relative_url | jsonify }}
+  };
 
-  function isDark() {
-    var mode = root.getAttribute('data-color-mode');
-    if (mode === 'dark') return true;
-    if (mode === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  function icon(name, cls) {
+    return '<svg class="octicon' + (cls ? ' ' + cls : '') + '" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">' + (ICONS[name] || '') + '</svg>';
   }
-
-  // Theme toggle. "auto" follows the OS until the user picks a side.
-  function setUtterancesTheme() {
-    var frame = document.querySelector('.utterances-frame');
-    if (frame) {
-      frame.contentWindow.postMessage({ type: 'set-theme', theme: isDark() ? 'github-dark' : 'github-light' }, 'https://utteranc.es');
-    }
-  }
-
-  var toggle = document.getElementById('theme-toggle');
-  if (toggle) {
-    toggle.addEventListener('click', function () {
-      var next = isDark() ? 'light' : 'dark';
-      root.setAttribute('data-color-mode', next);
-      localStorage.setItem('theme', next);
-      setUtterancesTheme();
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setUtterancesTheme);
 
-  // Copy button on every code block.
-  var COPY = '<svg class="octicon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg>';
-  var CHECK = '<svg class="octicon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path></svg>';
+  // ---------------------------------------------------------------------------
+  // Theme: dark (default) -> light -> dimmed -> dark. The choice is saved in localStorage.
+  var THEMES = ['dark', 'light', 'dimmed'];
+  var THEME_LABEL = { light: 'Light', dark: 'Dark', dimmed: 'Dark dimmed' };
+  var UTTERANCES_THEME = { light: 'github-light', dark: 'github-dark', dimmed: 'dark-blue' };
 
-  document.querySelectorAll('.markdown-body pre').forEach(function (pre) {
+  function currentTheme() {
+    var t = root.getAttribute('data-theme');
+    if (THEMES.indexOf(t) !== -1) return t;
+    return 'dark';
+  }
+  function nextTheme() { return THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length]; }
+
+  var toggle = $('#theme-toggle');
+  function updateToggle() {
+    if (!toggle) return;
+    var label = 'Theme: ' + THEME_LABEL[currentTheme()] + '. Switch to ' + THEME_LABEL[nextTheme()].toLowerCase() + ' (t)';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  }
+  function setUtterancesTheme() {
+    var frame = $('.utterances-frame');
+    if (frame) frame.contentWindow.postMessage({ type: 'set-theme', theme: UTTERANCES_THEME[currentTheme()] }, 'https://utteranc.es');
+  }
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    root.setAttribute('data-color-mode', t === 'light' ? 'light' : 'dark');
+    root.setAttribute('data-dark-theme', t === 'dimmed' ? 'dark_dimmed' : 'dark');
+    try { localStorage.setItem('theme', t); } catch (e) { /* private mode */ }
+    updateToggle();
+    setUtterancesTheme();
+  }
+  function cycleTheme() { applyTheme(nextTheme()); }
+
+  if (toggle) toggle.addEventListener('click', cycleTheme);
+  updateToggle();
+
+  // Show "Ctrl K" instead of "⌘K" outside Apple platforms.
+  if (!/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) {
+    $$('[data-mod-key]').forEach(function (k) { k.textContent = 'Ctrl K'; });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Command palette (⌘K or /). Searches posts from /feed.json.
+  var palette = $('#palette');
+  var shortcuts = $('#shortcuts');
+  var input = $('#palette-input');
+  var list = $('#palette-list');
+  var posts = null;
+  var loading = null;
+  var entries = [];
+  var active = 0;
+
+  var COMMANDS = [
+    { title: 'Home', sub: 'Go to the home page', icon: 'home', href: URLS.home },
+    { title: 'Posts', sub: 'All posts, filter by tag', icon: 'book', href: URLS.posts },
+    { title: 'About', sub: 'Who writes this', icon: 'person', href: URLS.about },
+    { title: 'Switch theme', sub: 'Dark, light, dark dimmed', icon: 'sun', action: cycleTheme },
+    { title: 'Keyboard shortcuts', sub: 'Press ? anywhere', icon: 'command-palette', action: function () { shortcuts.showModal(); } },
+    { title: 'RSS feed', sub: 'Subscribe in your reader', icon: 'rss', href: URLS.rss }
+  ];
+
+  function loadPosts() {
+    if (posts) return Promise.resolve(posts);
+    if (!loading) {
+      loading = fetch(URLS.feed)
+        .then(function (r) { return r.json(); })
+        .then(function (feed) {
+          posts = feed.items.map(function (it) {
+            return {
+              title: it.title,
+              href: it.url.replace(/^https?:\/\/[^/]+/, ''),
+              tags: it.tags || [],
+              date: it.date_published,
+              text: (it.content_text || '').replace(/\s+/g, ' ').trim()
+            };
+          });
+          return posts;
+        })
+        .catch(function () { posts = []; return posts; });
+    }
+    return loading;
+  }
+
+  function highlight(text, terms) {
+    if (!terms.length) return escapeHtml(text);
+    var re = new RegExp('(' + terms.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'ig');
+    return text.split(re).map(function (part, i) {
+      return i % 2 ? '<mark>' + escapeHtml(part) + '</mark>' : escapeHtml(part);
+    }).join('');
+  }
+
+  function snippet(text, term) {
+    var i = text.toLowerCase().indexOf(term);
+    if (i < 0) return '';
+    var start = Math.max(0, i - 30);
+    return (start > 0 ? '…' : '') + text.slice(start, i + 70) + '…';
+  }
+
+  function formatDate(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function search(q) {
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    var found = (posts || []).map(function (p) {
+      var title = p.title.toLowerCase(), tags = p.tags.join(' ').toLowerCase(), text = p.text.toLowerCase();
+      var score = 0, sub = null;
+      for (var i = 0; i < terms.length; i++) {
+        var t = terms[i];
+        if (title.indexOf(t) !== -1) score += 10;
+        else if (tags.indexOf(t) !== -1) score += 5;
+        else if (text.indexOf(t) !== -1) { score += 1; if (!sub) sub = snippet(p.text, t); }
+        else return null;
+      }
+      return { item: p, score: score, sub: sub };
+    }).filter(Boolean);
+    found.sort(function (a, b) { return b.score - a.score || (a.item.date < b.item.date ? 1 : -1); });
+    if (!terms.length) found = found.slice(0, 6);
+
+    var cmds = COMMANDS.filter(function (c) {
+      var hay = (c.title + ' ' + c.sub).toLowerCase();
+      return terms.every(function (t) { return hay.indexOf(t) !== -1; });
+    });
+    return { terms: terms, posts: found, commands: cmds };
+  }
+
+  function render() {
+    var res = search(input.value.trim());
+    var html = '';
+    entries = [];
+
+    function add(e, title, sub, iconName) {
+      var id = 'palette-item-' + entries.length;
+      entries.push(e);
+      html += '<li class="palette-item" role="option" id="' + id + '" data-index="' + (entries.length - 1) + '">' +
+        '<a href="' + escapeHtml(e.href || '#') + '" tabindex="-1">' + icon(iconName) +
+        '<span class="palette-item-text"><span class="palette-item-title">' + title + '</span>' +
+        (sub ? '<span class="palette-item-sub">' + sub + '</span>' : '') + '</span></a></li>';
+    }
+
+    if (res.posts.length) {
+      html += '<li class="palette-group" role="presentation">' + (res.terms.length ? 'Posts' : 'Recent posts') + '</li>';
+      res.posts.forEach(function (r) {
+        var p = r.item;
+        var sub = r.sub ? highlight(r.sub, res.terms) : escapeHtml([formatDate(p.date)].concat(p.tags).join(' · '));
+        add(p, highlight(p.title, res.terms), sub, 'note');
+      });
+    }
+    if (res.commands.length) {
+      html += '<li class="palette-group" role="presentation">Pages and actions</li>';
+      res.commands.forEach(function (c) { add(c, highlight(c.title, res.terms), escapeHtml(c.sub), c.icon); });
+    }
+    if (!entries.length) {
+      html = '<li class="palette-empty" role="presentation">' + (posts ? 'No results for “' + escapeHtml(input.value.trim()) + '”' : 'Loading…') + '</li>';
+    }
+    list.innerHTML = html;
+    setActive(0);
+  }
+
+  function setActive(i) {
+    if (!entries.length) { input.removeAttribute('aria-activedescendant'); return; }
+    active = (i + entries.length) % entries.length;
+    $$('.palette-item', list).forEach(function (li) {
+      var on = Number(li.getAttribute('data-index')) === active;
+      li.setAttribute('aria-selected', String(on));
+      if (on) {
+        input.setAttribute('aria-activedescendant', li.id);
+        li.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function runEntry(i) {
+    var e = entries[i];
+    if (!e) return;
+    palette.close();
+    if (e.action) e.action();
+    else window.location.href = e.href;
+  }
+
+  function openPalette() {
+    if (!palette || palette.open) return;
+    if (shortcuts && shortcuts.open) shortcuts.close();
+    input.value = '';
+    palette.showModal();
+    input.focus();
+    render();
+    loadPosts().then(function () { if (palette.open) render(); });
+  }
+
+  if (palette) {
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || (e.ctrlKey && e.key === 'n')) { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp' || (e.ctrlKey && e.key === 'p')) { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); runEntry(active); }
+    });
+    list.addEventListener('mousemove', function (e) {
+      var li = e.target.closest('.palette-item');
+      if (li && Number(li.getAttribute('data-index')) !== active) setActive(Number(li.getAttribute('data-index')));
+    });
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest('.palette-item');
+      if (!li) return;
+      e.preventDefault();
+      runEntry(Number(li.getAttribute('data-index')));
+    });
+    // Close when clicking the backdrop.
+    [palette, shortcuts].forEach(function (d) {
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    });
+    $$('[data-open-palette]').forEach(function (b) { b.addEventListener('click', openPalette); });
+  }
+
+  // ---------------------------------------------------------------------------
+  // GitHub-style keyboard shortcuts.
+  var goPending = false, goTimer = null;
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (palette.open) palette.close(); else openPalette();
+      return;
+    }
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if (t.closest && t.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) return;
+    if ((palette && palette.open) || (shortcuts && shortcuts.open)) return;
+
+    if (goPending) {
+      goPending = false;
+      clearTimeout(goTimer);
+      var dest = { h: URLS.home, p: URLS.posts, a: URLS.about }[e.key];
+      if (dest) { e.preventDefault(); window.location.href = dest; }
+      return;
+    }
+    if (e.key === '/') { e.preventDefault(); openPalette(); }
+    else if (e.key === '?') { e.preventDefault(); shortcuts.showModal(); }
+    else if (e.key === 't') { cycleTheme(); }
+    else if (e.key === 'g') {
+      goPending = true;
+      goTimer = setTimeout(function () { goPending = false; }, 1500);
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // GitHub alerts: a blockquote starting with [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or [!CAUTION].
+  var ALERTS = {
+    note: ['info', 'Note'],
+    tip: ['light-bulb', 'Tip'],
+    important: ['report', 'Important'],
+    warning: ['alert', 'Warning'],
+    caution: ['stop', 'Caution']
+  };
+  $$('.markdown-body blockquote').forEach(function (bq) {
+    var p = bq.firstElementChild;
+    if (!p || p.tagName !== 'P') return;
+    var m = p.innerHTML.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(<br\s*\/?>)?\s*/i);
+    if (!m) return;
+    var type = m[1].toLowerCase();
+    p.innerHTML = p.innerHTML.slice(m[0].length);
+    if (!p.innerHTML.trim()) p.remove();
+
+    var alert = document.createElement('div');
+    alert.className = 'markdown-alert markdown-alert-' + type;
+    var title = document.createElement('p');
+    title.className = 'markdown-alert-title';
+    title.innerHTML = icon(ALERTS[type][0]) + ALERTS[type][1];
+    alert.appendChild(title);
+    while (bq.firstChild) alert.appendChild(bq.firstChild);
+    bq.replaceWith(alert);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Code blocks: file-style header with language, line count and a copy button.
+  $$('.markdown-body pre').forEach(function (pre) {
+    var block = pre.closest('.highlighter-rouge') || pre;
+    if (block.parentElement.classList.contains('code-block')) return;
+    var m = (block.className || '').match(/language-([\w+#.-]+)/);
+    var lang = m ? m[1] : 'text';
+    if (lang === 'plaintext') lang = 'text';
+    var code = pre.querySelector('code') || pre;
+    var lines = code.textContent.replace(/\n$/, '').split('\n').length;
+
     var wrap = document.createElement('div');
-    wrap.className = 'code-wrap';
-    pre.parentNode.insertBefore(wrap, pre);
-    wrap.appendChild(pre);
+    wrap.className = 'code-block';
+    var header = document.createElement('div');
+    header.className = 'code-header';
+    header.innerHTML = icon('file-code') + '<span class="code-lang">' + escapeHtml(lang) + '</span>' +
+      '<span class="code-lines">' + lines + (lines === 1 ? ' line' : ' lines') + '</span>';
 
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'btn btn-sm copy-btn';
+    btn.className = 'btn-octicon copy-btn m-0';
     btn.setAttribute('aria-label', 'Copy code');
-    btn.title = 'Copy';
-    btn.innerHTML = COPY;
+    btn.innerHTML = icon('copy') + '<span>Copy</span>';
     btn.addEventListener('click', function () {
-      var code = pre.querySelector('code') || pre;
       navigator.clipboard.writeText(code.innerText.replace(/\n$/, '')).then(function () {
-        btn.innerHTML = CHECK;
+        btn.innerHTML = icon('check') + '<span>Copied!</span>';
         btn.classList.add('copied');
         setTimeout(function () {
-          btn.innerHTML = COPY;
+          btn.innerHTML = icon('copy') + '<span>Copy</span>';
           btn.classList.remove('copied');
         }, 1500);
       });
     });
-    wrap.appendChild(btn);
+    header.appendChild(btn);
+
+    block.parentNode.insertBefore(wrap, block);
+    wrap.appendChild(header);
+    wrap.appendChild(block);
   });
 
-  // Tag filter on /posts/. The tag lives in the URL hash, e.g. /posts/#java.
-  var bar = document.querySelector('.tag-filter');
-  if (bar) {
-    var buttons = bar.querySelectorAll('[data-filter]');
-    var rows = document.querySelectorAll('.post-list > li');
+  // ---------------------------------------------------------------------------
+  // Outline (table of contents) for posts with 3+ headings, with scroll-spy.
+  var toc = $('#toc');
+  var article = $('#post-content');
+  var siteHeader = $('.site-header');
+  function headerHeight() { return siteHeader ? siteHeader.offsetHeight : 0; }
 
+  if (toc && article) {
+    var heads = $$('h2[id], h3[id]', article);
+    if (heads.length >= 3) {
+      var topLevel = Math.min.apply(null, heads.map(function (h) { return Number(h.tagName[1]); }));
+      $('.toc-list', toc).innerHTML = heads.map(function (h) {
+        var sub = Number(h.tagName[1]) > topLevel ? ' class="toc-sub"' : '';
+        return '<li' + sub + '><a href="#' + encodeURIComponent(h.id) + '" data-target="' + escapeHtml(h.id) + '">' + escapeHtml(h.textContent) + '</a></li>';
+      }).join('');
+      toc.hidden = false;
+
+      var wide = window.matchMedia('(min-width: 1012px)');
+      var syncOpen = function () { toc.open = wide.matches; };
+      syncOpen();
+      wide.addEventListener('change', syncOpen);
+
+      var tocLinks = $$('a', toc);
+      var spy = function () {
+        var current = heads[0];
+        for (var i = 0; i < heads.length; i++) {
+          if (heads[i].getBoundingClientRect().top <= headerHeight() + 40) current = heads[i];
+          else break;
+        }
+        tocLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-target') === current.id); });
+      };
+      window.addEventListener('scroll', spy, { passive: true });
+      spy();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Reading progress bar.
+  var bar = $('#read-progress');
+  if (bar && article) {
+    var ticking = false;
+    var progress = function () {
+      ticking = false;
+      var r = article.getBoundingClientRect();
+      var span = Math.max(1, r.height - window.innerHeight + headerHeight());
+      var p = Math.min(1, Math.max(0, (headerHeight() - r.top) / span));
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) p = 1;
+      bar.style.transform = 'scaleX(' + p + ')';
+    };
+    var onScroll = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(progress); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    progress();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tag filter on /posts/. The tag lives in the URL hash, e.g. /posts/#java.
+  var filterBar = $('.tag-filter');
+  if (filterBar) {
+    var buttons = $$('[data-filter]', filterBar);
+    var rows = $$('.post-list > li');
     var filter = function (tag) {
-      var known = Array.prototype.some.call(buttons, function (b) { return b.getAttribute('data-filter') === tag; });
+      var known = buttons.some(function (b) { return b.getAttribute('data-filter') === tag; });
       if (!known) tag = 'all';
-      buttons.forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === tag));
-      });
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === tag)); });
       rows.forEach(function (li) {
         var tags = (li.getAttribute('data-tags') || '').trim().split(/\s+/);
         li.hidden = !(tag === 'all' || tags.indexOf(tag) !== -1);
       });
     };
-
     buttons.forEach(function (b) {
       b.addEventListener('click', function () {
         var tag = b.getAttribute('data-filter');
-        if (tag === 'all') {
-          history.replaceState(null, '', window.location.pathname);
-        } else {
-          history.replaceState(null, '', '#' + tag);
-        }
+        history.replaceState(null, '', tag === 'all' ? window.location.pathname : '#' + tag);
         filter(tag);
       });
     });
@@ -90,8 +422,9 @@
     filter(window.location.hash.slice(1) || 'all');
   }
 
-  // utterances comments (stored as GitHub issues in the repo). Same mapping as before: one issue per page path.
-  var comments = document.getElementById('comments');
+  // ---------------------------------------------------------------------------
+  // utterances comments (GitHub issues in the repo), one issue per page path.
+  var comments = $('#comments');
   if (comments) {
     var s = document.createElement('script');
     s.src = 'https://utteranc.es/client.js';
@@ -99,7 +432,7 @@
     s.crossOrigin = 'anonymous';
     s.setAttribute('repo', comments.getAttribute('data-repo'));
     s.setAttribute('issue-term', 'pathname');
-    s.setAttribute('theme', isDark() ? 'github-dark' : 'github-light');
+    s.setAttribute('theme', UTTERANCES_THEME[currentTheme()]);
     comments.appendChild(s);
   }
 })();

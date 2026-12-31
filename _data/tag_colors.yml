@@ -1,0 +1,12 @@
+# Dot color for a post's first tag on the home page cards, like GitHub's language dots.
+# Tags not listed here get a neutral gray.
+java: "#b07219"
+shell: "#89e051"
+jslt: "#8250df"
+json: "#cb8a2d"
+unix: "#4f5d95"
+mac: "#a8b9cc"
+logs: "#e34c26"
+ssl: "#3572a5"
+certificates: "#3572a5"
+tips: "#f1e05a"

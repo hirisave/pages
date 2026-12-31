@@ -2,7 +2,7 @@
 layout: default
 ---
 <article>
-  {% if page.title %}<h1 class="lh-condensed mb-4 pb-3 border-bottom color-border-muted">{{ page.title }}</h1>{% endif %}
+  {% if page.title %}{% include page-hero.html title=page.title description=page.description %}{% endif %}
   <div class="markdown-body">
     {{ content }}
   </div>

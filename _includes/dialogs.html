@@ -1,0 +1,33 @@
+<dialog id="palette" class="palette" aria-label="Search">
+  <div class="palette-box">
+    <div class="palette-search d-flex flex-items-center px-3">
+      {% include octicon.html name="search" class="color-fg-muted" %}
+      <input id="palette-input" class="palette-input flex-auto" type="text" placeholder="Search posts or jump to…" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">
+      <kbd>esc</kbd>
+    </div>
+    <ul id="palette-list" class="palette-list" role="listbox" aria-label="Results"></ul>
+    <div class="palette-footer d-flex flex-wrap f6 color-fg-muted px-3 py-2">
+      <span class="mr-3"><kbd>↑</kbd> <kbd>↓</kbd> to move</span>
+      <span class="mr-3"><kbd>↵</kbd> to open</span>
+      <span><kbd>?</kbd> for shortcuts</span>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="shortcuts" class="palette shortcuts" aria-labelledby="shortcuts-title">
+  <div class="palette-box">
+    <div class="d-flex flex-items-center px-3 py-2 palette-search">
+      <h2 id="shortcuts-title" class="f5 flex-auto">Keyboard shortcuts</h2>
+      <form method="dialog"><button class="btn-octicon" aria-label="Close">esc</button></form>
+    </div>
+    <dl class="shortcut-list px-3 py-2 m-0">
+      <div><dt><kbd>/</kbd> or <kbd data-mod-key>⌘K</kbd></dt><dd>Search posts</dd></div>
+      <div><dt><kbd>g</kbd> <kbd>h</kbd></dt><dd>Go home</dd></div>
+      <div><dt><kbd>g</kbd> <kbd>p</kbd></dt><dd>Go to posts</dd></div>
+      <div><dt><kbd>g</kbd> <kbd>a</kbd></dt><dd>Go to about</dd></div>
+      <div><dt><kbd>t</kbd></dt><dd>Switch theme (dark, light, dimmed)</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Show this help</dd></div>
+    </dl>
+  </div>
+</dialog>
