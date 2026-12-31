@@ -1,0 +1,11 @@
+{%- if site.email -%}
+<section class="contact-card" aria-labelledby="say-hello">
+<h2 class="contact-title" id="say-hello">Say hello 👋</h2>
+<p class="contact-text">My inbox is open.</p>
+<div class="contact-actions">
+<a class="btn btn-accent" href="mailto:{{ site.email }}">{% include octicon.html name="mail" %} Email me</a>
+<button type="button" class="btn" data-copy="{{ site.email }}">{% include octicon.html name="copy" %} Copy address</button>
+<span class="contact-email">{{ site.email }}</span>
+</div>
+</section>
+{%- endif -%}

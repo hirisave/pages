@@ -7,6 +7,7 @@
     // Dark by default. Apply a saved choice before first paint: light, dark, or dimmed (GitHub's "dark dimmed").
     (function () {
       var t = localStorage.getItem('theme'), r = document.documentElement;
+      r.classList.add('js');
       if (t !== 'light' && t !== 'dark' && t !== 'dimmed') return;
       r.setAttribute('data-theme', t);
       r.setAttribute('data-color-mode', t === 'light' ? 'light' : 'dark');

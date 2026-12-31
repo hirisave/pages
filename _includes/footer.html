@@ -1,6 +1,7 @@
 <footer class="site-footer border-top color-border-muted">
   <div class="container-{{ page.container | default: 'md' }} px-3 py-4 d-flex flex-items-center f6 color-fg-muted">
-    <span class="flex-auto">&copy; {{ site.time | date: "%Y" }} {{ site.author }}</span>
+    <span class="flex-auto">&copy; {{ site.time | date: "%Y" }} {{ site.title }}</span>
+    {% if site.email %}<a class="Link--muted mr-3" href="mailto:{{ site.email }}" title="{{ site.email }}">{% include octicon.html name="mail" %} Email</a>{% endif %}
     <a class="Link--muted mr-3" href="{{ '/atom.xml' | relative_url }}" title="RSS feed">{% include octicon.html name="rss" %} RSS</a>
     <a class="Link--muted" href="https://github.com/{{ site.github_username }}" title="GitHub">{% include octicon.html name="mark-github" %} GitHub</a>
   </div>

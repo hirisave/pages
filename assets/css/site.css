@@ -62,22 +62,79 @@ kbd {
   box-shadow: inset 0 -1px 0 var(--borderColor-default, var(--color-border-default));
 }
 
-/* Header: sticky, translucent, blurred. */
+/* Header: a floating glass pill. Clear at the top of the page; glass after scrolling (.is-scrolled, set by site.js). */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 20;
+  padding: 8px 0;
+  pointer-events: none;
+}
+.site-header-bar {
+  height: 48px;
+  /* Reach 12px past the content on each side, so the text still lines up with the page. */
+  margin: 0 -12px;
+  padding: 0 8px 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  pointer-events: auto;
+  transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s, -webkit-backdrop-filter 0.25s, backdrop-filter 0.25s;
+}
+.site-header.is-scrolled .site-header-bar {
   background-color: var(--bgColor-default, var(--color-canvas-default));
-  border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));
+  border-color: var(--borderColor-muted, var(--color-border-muted));
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header {
-    background-color: color-mix(in srgb, var(--bgColor-default, var(--color-canvas-default)) 78%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(12px);
-    backdrop-filter: saturate(180%) blur(12px);
+  .site-header.is-scrolled .site-header-bar {
+    background-color: color-mix(in srgb, var(--bgColor-default, var(--color-canvas-default)) 68%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
   }
 }
-.site-title { font-size: 20px; font-weight: 800; font-stretch: 110%; }
+[data-color-mode="light"] .site-header.is-scrolled .site-header-bar { box-shadow: 0 8px 24px -14px rgba(31, 35, 40, 0.25); }
+
+/* Nav links with a gradient underline that slides to the hovered link (positioned by site.js). */
+.nav-links { position: relative; display: flex; align-items: center; }
+.nav-link { position: relative; padding: 6px 10px; border-radius: 6px; }
+.nav-link:hover { text-decoration: none; color: var(--fgColor-default, var(--color-fg-default)) !important; }
+.nav-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-from), var(--accent-to));
+  border-radius: 2px;
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s;
+  pointer-events: none;
+}
+.nav-indicator.is-on { opacity: 1; }
+/* Without JS, the current page gets a static underline. */
+html:not(.js) .nav-link.selected::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  left: 10px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-from), var(--accent-to));
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: reduce) { .site-header-bar, .nav-indicator { transition: none; } }
+.site-title { font-size: 20px; font-weight: 800; font-stretch: 110%; white-space: nowrap; }
+/* On pages whose intro already says the name, the header name waits until the intro scrolls away (see site.js). */
+.site-title { transition: opacity 0.3s, transform 0.3s; }
+/* Hidden but still clickable in place; hovering the header or tabbing to it brings it back, so Home is always reachable. */
+.js .site-header.name-hidden .site-title { opacity: 0; transform: translateY(-4px); }
+.js .site-header.name-hidden .site-title:focus-visible { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .js .site-header.name-hidden .site-header-bar:hover .site-title { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .site-title { transition: none; } }
+/* Phones show just the first name. */
+@media (max-width: 543px) { .site-title-rest { display: none; } }
 .nav-link.selected { color: var(--fgColor-default, var(--color-fg-default)) !important; font-weight: 600; }
 .search-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--fgColor-muted, var(--color-fg-muted)); }
 .search-btn .search-btn-kbd { margin-left: 8px; }
@@ -151,9 +208,137 @@ kbd {
 .btn-accent:hover { filter: brightness(1.1); box-shadow: 0 6px 20px -6px var(--glow-a); }
 .btn-accent .octicon { color: #fff; transition: transform 0.15s; }
 .btn-accent:hover .octicon { transform: translateX(2px); }
-.home-latest { margin-top: 64px; }
-@media (max-width: 543px) { .home-latest { margin-top: 48px; } }
 @media (prefers-reduced-motion: reduce) { .btn-accent, .btn-accent .octicon { transition: none; } }
+
+/* Home: the intro fills the first screen; a scroll cue leads to the latest posts. */
+.hero-full {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* 96px = sticky header (64px) + the container's top padding (32px). */
+  min-height: calc(100vh - 96px);
+  min-height: calc(100svh - 96px);
+  padding: 0 0 72px;
+}
+.hero-full .hero-glow { top: 50%; transform: translate(-50%, -60%); }
+.scroll-cue {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  color: var(--fgColor-default, var(--color-fg-default));
+  border-radius: 6px;
+  opacity: 0.5;
+  animation: cue-bob 2.2s ease-in-out infinite;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.scroll-cue:hover, .scroll-cue:focus-visible { opacity: 0.9; text-decoration: none; }
+.scroll-cue .octicon { width: 28px; height: 28px; }
+.scroll-cue.is-hidden { opacity: 0; visibility: hidden; }
+@keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+
+/* Latest posts. */
+.home-latest { padding: 48px 0 24px; }
+.latest-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
+.latest-title { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.latest-all { font-size: 14px; color: var(--fgColor-muted, var(--color-fg-muted)); }
+.latest-all:hover { color: var(--fgColor-accent, var(--color-accent-fg)); text-decoration: none; }
+.latest-all .octicon { transition: transform 0.15s; }
+.latest-all:hover .octicon { transform: translateX(2px); }
+
+.post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0; margin: 0; }
+@media (max-width: 767px) { .post-grid { grid-template-columns: minmax(0, 1fr); } }
+.post-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tag) 14%, transparent), transparent 55%),
+    color-mix(in srgb, var(--bgColor-muted, var(--color-canvas-subtle)) 60%, transparent);
+  border: 1px solid var(--borderColor-muted, var(--color-border-muted));
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+}
+/* Gradient border, shown on hover. */
+.post-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--accent-from), var(--tag) 50%, var(--accent-to));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+/* Spotlight that follows the cursor (position set by site.js). */
+.post-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--glow-a), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.post-card:hover, .post-card:focus-within {
+  border-color: transparent;
+  box-shadow: 0 16px 40px -20px var(--glow-a), 0 8px 20px -14px rgba(0, 0, 0, 0.5);
+  transform: translateY(-3px);
+}
+.post-card:hover::before, .post-card:focus-within::before, .post-card:hover::after { opacity: 1; }
+.post-card-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--fgColor-muted, var(--color-fg-muted)); }
+.post-card-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px 2px 8px;
+  font-weight: 500;
+  color: var(--fgColor-default, var(--color-fg-default));
+  background: color-mix(in srgb, var(--tag) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag) 35%, transparent);
+  border-radius: 999px;
+}
+.post-card-tag .tag-dot { width: 8px; height: 8px; margin-right: 6px; vertical-align: 0; background-color: var(--tag); box-shadow: 0 0 8px var(--tag); }
+.post-card-title { margin: 14px 0 0; font-family: var(--font-display); font-size: 18px; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; }
+.post-card-title a { color: var(--fgColor-default, var(--color-fg-default)); }
+.post-card-title a:hover { text-decoration: none; }
+/* The whole card is clickable. */
+.post-card-title a::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 12px; }
+.post-card-title a:focus-visible { outline: none; }
+.post-card-title a:focus-visible::after { outline: 2px solid var(--focus-outlineColor, var(--color-accent-fg)); outline-offset: 2px; }
+.post-card-excerpt { flex: auto; margin: 8px 0 16px; font-size: 14px; line-height: 1.55; color: var(--fgColor-muted, var(--color-fg-muted)); }
+.post-card-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--fgColor-muted, var(--color-fg-muted)); }
+.post-card-cta { font-weight: 600; color: var(--fgColor-accent, var(--color-accent-fg)); opacity: 0; transform: translateX(-6px); transition: opacity 0.2s, transform 0.2s; }
+.post-card:hover .post-card-cta, .post-card:focus-within .post-card-cta { opacity: 1; transform: none; }
+@media (hover: none) { .post-card-cta { opacity: 1; transform: none; } }
+
+/* Fade-up reveal on scroll. Only hidden when JS is running, so content is never lost. */
+.js .reveal { opacity: 0; transform: translateY(24px); }
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue { animation: none; }
+  .js .reveal { opacity: 1; transform: none; }
+  .post-card, .post-card-cta, .latest-all .octicon { transition: none; }
+  .post-card:hover, .post-card:focus-within { transform: none; }
+}
 
 /* Smaller version of the hero for page headers (About, Posts). */
 .page-hero { padding: 8px 0 0; margin-bottom: 24px; }
@@ -169,28 +354,6 @@ kbd {
 }
 .page-hero-description { margin: 8px 0 0; font-size: 16px; color: var(--fgColor-muted, var(--color-fg-muted)); }
 
-/* Home: posts as "pinned repository" cards. */
-.pinned-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0; margin: 0; }
-@media (max-width: 767px) { .pinned-grid { grid-template-columns: minmax(0, 1fr); } }
-.pinned-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
-  background-color: var(--bgColor-default, var(--color-canvas-default));
-  border: 1px solid var(--borderColor-default, var(--color-border-default));
-  border-radius: 6px;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
-}
-.pinned-card:hover, .pinned-card:focus-within {
-  border-color: var(--borderColor-accent-emphasis, var(--color-accent-emphasis));
-  box-shadow: 0 8px 24px -12px var(--glow-a);
-  transform: translateY(-2px);
-}
-.pinned-title { color: var(--fgColor-accent, var(--color-accent-fg)); }
-.pinned-title::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
-.pinned-excerpt { flex: auto; margin: 8px 0 12px; }
-.pinned-meta { display: flex; flex-wrap: wrap; align-items: center; }
 .tag-dot {
   display: inline-block;
   width: 12px;
@@ -200,7 +363,6 @@ kbd {
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
-@media (prefers-reduced-motion: reduce) { .pinned-card { transition: none; } .pinned-card:hover { transform: none; } }
 
 /* Tags and the tag filter on /posts/. */
 .Label { text-decoration: none !important; }
@@ -450,3 +612,33 @@ kbd {
 .book-meta { font-size: 12px; line-height: 1.4; color: var(--fgColor-muted, var(--color-fg-muted)); }
 @media (max-width: 543px) { .markdown-body ol.bookshelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 12px; } }
 @media (prefers-reduced-motion: reduce) { .book-cover { transition: none; } .book:hover .book-cover { transform: none; } }
+
+/* About: "Say hello" contact card. */
+.contact-card {
+  position: relative;
+  isolation: isolate;
+  margin: 32px 0 0;
+  padding: 28px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bgColor-muted, var(--color-canvas-subtle)) 60%, transparent);
+  border: 1px solid var(--borderColor-muted, var(--color-border-muted));
+  border-radius: 12px;
+}
+.contact-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 120% at 0% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(50% 120% at 100% 100%, var(--glow-b), transparent 70%);
+}
+.markdown-body .contact-title { margin: 0 0 6px; padding: 0; font-size: 22px; border: 0; }
+.contact-text { margin: 0 0 18px !important; color: var(--fgColor-muted, var(--color-fg-muted)); }
+.contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.contact-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.contact-actions .btn .octicon { margin: 0; vertical-align: 0; }
+.contact-email { margin-left: 4px; font: 13px var(--font-mono); color: var(--fgColor-muted, var(--color-fg-muted)); }
+.markdown-body .contact-card .btn-accent { color: #fff; }
+.markdown-body .contact-card a.btn:hover { text-decoration: none; }
+[data-copy].copied, [data-copy].copied .octicon { color: var(--fgColor-success, var(--color-success-fg)); }

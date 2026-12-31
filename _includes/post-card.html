@@ -1,0 +1,15 @@
+{%- assign p = include.post -%}
+{%- assign primary = p.tags | first -%}
+{%- assign dot = site.data.tag_colors[primary] | default: '#8b949e' -%}
+<li class="post-card reveal" style="--tag: {{ dot }}">
+  <div class="post-card-top">
+    {% if primary %}<span class="post-card-tag"><span class="tag-dot"></span>{{ primary }}</span>{% endif %}
+    <time class="post-card-date" datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%b %-d, %Y" }}</time>
+  </div>
+  <h3 class="post-card-title"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3>
+  <p class="post-card-excerpt">{{ p.excerpt | strip_html | normalize_whitespace | truncate: 130 }}</p>
+  <div class="post-card-foot">
+    <span>{% include octicon.html name="clock" %} {% include reading-time.html content=p.content %}</span>
+    <span class="post-card-cta">Read {% include octicon.html name="arrow-right" %}</span>
+  </div>
+</li>

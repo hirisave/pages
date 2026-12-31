@@ -1,27 +1,32 @@
 ---
 layout: default
 ---
-<section class="hero">
+<section class="hero hero-full">
   <div class="hero-glow" aria-hidden="true"></div>
-  <h1 class="hero-title">{{ page.greeting }} <span class="hero-name">{{ site.author }}</span>.</h1>
-  <div class="hero-tagline">
-    {{ content }}
+  <div class="hero-body">
+    <h1 class="hero-title" data-name-anchor>{{ page.greeting }} <span class="hero-name">{{ site.author }}</span>.</h1>
+    <div class="hero-tagline">
+      {{ content }}
+    </div>
+    <div class="d-flex flex-wrap flex-items-center mt-4">
+      <a class="btn btn-accent mr-2 mb-2" href="{{ '/posts/' | relative_url }}">Browse posts {% include octicon.html name="arrow-right" %}</a>
+      <button type="button" class="btn mr-2 mb-2" data-open-palette>{% include octicon.html name="search" %} Search <kbd class="ml-1" data-mod-key>⌘K</kbd></button>
+    </div>
   </div>
-  <div class="d-flex flex-wrap flex-items-center mt-4">
-    <a class="btn btn-accent mr-2 mb-2" href="{{ '/posts/' | relative_url }}">Browse posts {% include octicon.html name="arrow-right" %}</a>
-    <button type="button" class="btn mr-2 mb-2" data-open-palette>{% include octicon.html name="search" %} Search <kbd class="ml-1" data-mod-key>⌘K</kbd></button>
-  </div>
+  {% if site.posts.size > 0 %}
+  <a class="scroll-cue" href="#latest" aria-label="Scroll to latest posts">{% include octicon.html name="chevron-down" %}</a>
+  {% endif %}
 </section>
 
 {% if site.posts.size > 0 %}
-<section class="home-latest" aria-labelledby="pinned-title">
-  <div class="d-flex flex-items-baseline mb-2">
-    <h2 id="pinned-title" class="f4 text-normal flex-auto">Latest posts</h2>
-    <a class="f6 Link--muted" href="{{ '/posts/' | relative_url }}">View all {{ site.posts.size }} posts</a>
+<section id="latest" class="home-latest" aria-labelledby="latest-title">
+  <div class="latest-head reveal">
+    <h2 id="latest-title" class="latest-title">Latest posts</h2>
+    <a class="latest-all" href="{{ '/posts/' | relative_url }}">View all {{ site.posts.size }} {% include octicon.html name="arrow-right" %}</a>
   </div>
-  <ol class="pinned-grid list-style-none">
+  <ol class="post-grid list-style-none">
     {% for post in site.posts limit:6 %}
-      {% include pinned-card.html post=post %}
+      {% include post-card.html post=post %}
     {% endfor %}
   </ol>
 </section>
